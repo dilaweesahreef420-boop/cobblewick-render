@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"../../web/vendor/three.module.js","three/addons/":"../../web/vendor/jsm/"}}</script></head><body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { R, scene, cam, sky, makeComposer, setCam, V } from '../../web/realkit.js'; import { golfCartHQ } from '../../web/world3d.js'; import { Flat2D } from '../../web/flat2d.js'; import { GUS_O } from './cast.js';
+await sky('kloofendal_48d_partly_cloudy_puresky', { env: 0.9 }); const gnd = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x6cc040 })); gnd.rotation.x = -Math.PI / 2; gnd.receiveShadow = true; scene.add(gnd);
+const c = golfCartHQ(); scene.add(c); const G = new Flat2D({ ...GUS_O, scene }); const comp = makeComposer({ sat: 1.35 });
+window.renderFrame = (f) => { const views = [[3.4, 1.6, 3.6], [0.4, 2.0, 4.6], [-3.4, 2.2, 3.0], [4.6, 1.2, 0.4]]; const v = views[f % 4]; const s = c.localToWorld(V(-0.57, 0.18, 0.27)); G.place(s.x, s.y, s.z); G.update({ sit: 1, face: 'laugh', armL: [40, -120], armR: [40, -120], turn: 0 }, V(...v)); setCam({ pos: v, look: [0, 1.0, 0], fov: 40 }); comp.render(); return 'ok'; };
+window.__R = R; window.ready = true;
+</script></body></html>
