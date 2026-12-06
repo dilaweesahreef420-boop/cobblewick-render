@@ -108,7 +108,7 @@ export function cobblewick() {
   return A; }
 // ---------- science stage (behind the town at z=-120): big wheels, axle trace, a teacup that rides the axle
 export function scienceStage() { const S = new THREE.Group(); S.position.set(0, 0, -120); scene.add(S); const SD = 2.0, c = SD / 2, w = 2 * c * Math.asinh(1), X0 = -11;
-  const floor = mesh(new THREE.BoxGeometry(34, 0.2, 9), CHECKER('#ffb84a', '#ffe9a8', [10, 3]), 0, -0.1, 0); S.add(floor); S.add(mesh(new THREE.BoxGeometry(60, 20, 0.4), plain('#bfe6ff'), 0, 9, -6, false));
+  const floor = mesh(new THREE.BoxGeometry(34, 0.2, 13), CHECKER('#ffb84a', '#ffe9a8', [10, 4]), 0, -0.1, 2); S.add(floor); S.add(mesh(new THREE.BoxGeometry(60, 20, 0.4), plain('#bfe6ff'), 0, 9, -6, false));
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 20), STRIPES(['#8ed0ff', '#a8dcff'], 12, [1, 1])); wall.position.set(0, 9, -5.7); S.add(wall);
   // arch lane (shown in demo 3): width 9, same maths as the town humps
   const ag = new THREE.PlaneGeometry(34, 9, 640, 4); ag.rotateX(-Math.PI / 2); const P = ag.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, 0.02 + archY(P.getX(i), 0, c) * 1.0); ag.computeVertexNormals(); const arch = new THREE.Mesh(ag, pbr('dry_ground_01', [8, 3], { tint: '#f0c890', rough: 1 })); arch.receiveShadow = true; S.add(arch); arch.visible = false;
@@ -118,9 +118,10 @@ export function scienceStage() { const S = new THREE.Group(); S.position.set(0, 
   const cup = new THREE.Group(); { const pr = [[0.0, 0], [0.28, 0], [0.36, 0.05], [0.42, 0.4], [0.4, 0.42], [0.34, 0.1], [0, 0.07]].map(([x, y]) => new THREE.Vector2(x, y)); cup.add(mesh(new THREE.LatheGeometry(pr, 20), plain('#ffffff', { r: 0.2 }), 0, 0, 0)); cup.add(mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 16), plain('#8a3a12'), 0, 0.33, 0)); const hd = mesh(new THREE.TorusGeometry(0.16, 0.04, 6, 12), plain('#ffffff'), 0.46, 0.22, 0); cup.add(hd); } S.add(cup);
   const NT = 260, tr = new THREE.InstancedMesh(new THREE.SphereGeometry(0.07, 8, 6), std('#ff2a5a', { e: 0xff2a5a, ei: 0.7 }), NT); tr.frustumCulled = false; S.add(tr); const M = new THREE.Matrix4();
   const lvl = mesh(new THREE.BoxGeometry(34, 0.035, 0.035), std('#2a6aff', { e: 0x2a6aff, ei: 0.9 }), 0, 1, 0.35, false); S.add(lvl); lvl.visible = false;
+  const lvlLo = mesh(new THREE.BoxGeometry(34, 0.03, 0.03), std('#2aff8a', { e: 0x2aff8a, ei: 0.9 }), 0, 1.0, 0.35, false), lvlHi = mesh(new THREE.BoxGeometry(34, 0.03, 0.03), std('#ff9a2a', { e: 0xff9a2a, ei: 0.9 }), 0, 1.4142, 0.35, false); S.add(lvlLo, lvlHi); lvlLo.visible = lvlHi.visible = false;
   const splash = null; const st = { S, floor, arch, sq, rd, hub, cup, tr, base: V(0, 0, -120),
     // mode: 'rd' | 'sq' | 'arch'; x: axle x on the stage (world = stage + x)
-    show(mode, x) { arch.visible = mode === 'arch'; floor.visible = mode !== 'arch'; sq.visible = mode !== 'rd'; rd.visible = mode === 'rd'; lvl.visible = mode !== 'sq';
+    show(mode, x) { arch.visible = mode === 'arch'; floor.visible = true; sq.visible = mode !== 'rd'; rd.visible = mode === 'rd'; lvl.visible = mode !== 'sq'; lvlLo.visible = lvlHi.visible = mode === 'sq';
       const f = (xx) => mode === 'rd' ? { y: 1.0, rot: -xx / 1.0 } : mode === 'sq' ? sqFlat(xx, SD) : sqArch(xx, 0, SD); const r = f(x), gy = mode === 'arch' ? 0.02 : 0;
       const W = mode === 'rd' ? rd : sq; W.position.set(x, gy + r.y, 0); W.rotation.z = r.rot; hub.position.set(x, gy + r.y, 0.35); rod.position.set(x, gy + r.y, 0.9); shelf.position.set(x, gy + r.y - 0.05, 1.55); cup.position.set(x, gy + r.y, 1.55);
       lvl.position.y = gy + (mode === 'rd' ? 1.0 : c * Math.SQRT2);
