@@ -71,7 +71,7 @@ function build() {
   HAT = new THREE.Group(); HAT.add(mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.36, 16), plain('#1a1a22', { r: 0.4 }), 0, 0.2, 0), mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.05, 20), plain('#1a1a22', { r: 0.4 }), 0, 0, 0), mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.08, 16), plain('#c8282a'), 0, 0.08, 0)); HAT.scale.setScalar(2.8); scene.add(HAT); HAT.visible = false;
   // shovel leaning on the dock post (until Pim grabs it) and the BUMPY ROADS sign
   SHOV = new THREE.Group(); SHOV.add(mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), plain('#a8743e'), 0, 0.75, 0), mesh(new THREE.BoxGeometry(0.34, 0.4, 0.04), plain('#c4ccd4', { m: 0.6, r: 0.3 }), 0, 0.05, 0)); SHOV.position.set(-56.2, 0.5, 7.7); SHOV.rotation.z = -0.18; scene.add(SHOV);
-  ROADSIGN = new THREE.Group(); { const s = textPlane('BUMPY ROADS\nNOW OPEN!', 2.9, 1.35, { bg: '#7ad04a', fg: '#2a1a08', fs: 150 }); s.position.y = 2.0; ROADSIGN.add(s); for (const sx of [-1.2, 1.2]) ROADSIGN.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6), plain('#6a4220'), sx, 1.0, -0.02)); ROADSIGN.position.set(6.4, 0, -2.3); ROADSIGN.visible = false; scene.add(ROADSIGN); }
+  ROADSIGN = new THREE.Group(); { const s = textPlane('BUMPY ROADS\nNOW OPEN!', 2.9, 1.35, { bg: '#7ad04a', fg: '#2a1a08', fs: 150 }); s.position.y = 2.0; ROADSIGN.add(s); for (const sx of [-1.2, 1.2]) ROADSIGN.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6), plain('#6a4220'), sx, 1.0, -0.02)); ROADSIGN.position.set(4.2, 0, -1.2); ROADSIGN.visible = false; scene.add(ROADSIGN); }
   // FX
   const mk = (o, hex) => { const b = new Burst(o); if (hex) tint(b, hex); return b; };
   DUST = [0, 1, 2].map((i) => mk({ n: 22, dur: 0.3, life: 0.7, speed: [0.6, 1.8], dir: [-1, 0.5, 0.2], spread: 0.6, g: 0.6, size: [0.25, 0.6], grow: 1.4, tex: 'smoke', opacity: 0.55, seed: 90 + i }, 0xd8c098));
@@ -98,7 +98,7 @@ function setup(t, camPos) { Flat2D.T = t; hideAll();
   // flyers, hat, shovel, sign
   LOAF.update(t); APPLE.update(t); PIE.update(t); BAG.update(t); CHEESE.update(t);
   HAT.visible = t > 18.82; if (HAT.visible) { const p = hatPos(t); HAT.position.copy(p); const k = u(t, 18.82, 21.0); HAT.rotation.set(k < 1 ? t * 9 : 0.35, 0, k < 1 ? t * 7 : 0.25); }
-  SHOV.visible = t < 23.15; ROADSIGN.visible = t > 44.8 && t < 45.75; A.humps.visible = t > 25.25; { const f = t < 25.4 ? 0 : t < 27.8 ? pimDig(t) + 1.0 : 99; if (t > 25.2 && t < 28.0) A.humps.userData.set(f); else if (t >= 28.0 && !A.humpsDone) { A.humps.userData.set(99); A.humpsDone = true; } }
+  SHOV.visible = t < 23.15; ROADSIGN.visible = t > 44.8 && t < 45.71; STAGE.S.visible = t > 29.4 && t < 42.0; A.humps.visible = t > 25.25; { const f = t < 25.4 ? 0 : t < 27.8 ? pimDig(t) + 1.0 : 99; if (t > 25.2 && t < 28.0) A.humps.userData.set(f); else if (t >= 28.0 && !A.humpsDone) { A.humps.userData.set(99); A.humpsDone = true; } }
   scene.traverse((o) => o.userData.tick && 0);
   // ---- carts
   const CH = CART.hook, CB = CART.baker, CF = CART.fruit, CM = CART.mayor, CP = CART.pim;
@@ -308,7 +308,7 @@ function camera() {
   orb(43.62, 43.85, Bd(PIM), { size: [2.8, 1.9], az: [22, -10], el: [0, 6], fov: 34 });                                   // Pim
   pv(43.85, 44.26, S3(12.4, 1.6, 0.8), (t) => PIM.bodyWorld().add(V(0, 0.2, 0)), [44, 32]);                               // sells the  - coins rain in
   pv(44.26, 44.89, P3(44.26, 44.89, [13.6, 2.0, -1.5], [12.2, 2.2, -1.9]), P3(44.26, 44.89, [11.4, 2.2, -7.6], [13.7, 2.2, -7.6]), 44);   // wheels  - the stack
-  orb(44.89, 45.71, S3(6.4, 1.9, -2.3), { size: [7.2, 5.4], az: [10, -6], el: [0, 12], fov: 38 });                        // And the road.  - BUMPY ROADS
+  orb(44.89, 45.71, S3(4.2, 1.9, -1.2), { size: [5.6, 4.6], az: [10, -6], el: [0, 12], fov: 54 });                        // And the road.  - BUMPY ROADS
   orb(45.71, 46.04, Bd(MAYOR), { size: [2.8, 2.0], az: [-22, 12], el: [-4, 6], fov: 36 });                                // The mayor
   orb(46.04, 46.37, H(MAYOR), { size: [1.7, 1.0], az: [10, -8], fov: 30 });                                               // still  - steaming
   pv(46.37, 46.71, S3(8.5, 0.5, -0.5), P3(46.37, 46.71, [5.6, 1.6, -2.5], [4.6, 6.0, -6.5]), 50, { roll: [0, -5] });       // wants his  - he looks up
