@@ -88,7 +88,7 @@ const TR = {
   MAYOR: [[16.7, 'attitude', { gestures: ['hips', 'leanBack'] }], [17.5, 'confused'], [18.0, 'scared', { gestures: ['biteNails'] }], [18.4, 'shock', { gestures: ['handsUp', 'cheeks'], rate: 0.18, energy: 1.5 }], [19.5, 'scared', { gestures: ['handsUp'] }], [20.1, 'sad', { energy: 0.4 }], [45.7, 'angry', { gestures: ['fistShake', 'pointAhead'], rate: 0.2 }]],
 };
 const hideAll = () => { for (const F of CAST) { F.mesh.visible = false; if (F.shadow) F.shadow.visible = false; F.mesh.rotation.z = 0; } };
-function act(F, P, track, seed, t, camPos, extra = {}) { F.place(P.x, P.y, P.z); F.update(withAccent({ ...perform(t, track, seed), ...extra }, ACC(t, 1.9, seed)), camPos); }
+function act(F, P, track, seed, t, camPos, extra = {}) { F.place(P.x, P.y, P.z); F.update(withAccent({ ...perform(t, track, seed), ...extra }, ACC(t, 1.3, seed)), camPos); }
 const FWD = { armL: [92, -4], armR: [92, -4] };
 function setup(t, camPos) { Flat2D.T = t; hideAll();
   // crowds
@@ -158,7 +158,7 @@ function fx() {}
 // ---------------- camera: one move per word group (beats.md) ----------------
 const CINE = new Cine({ blend: 0.1 });
 // every shot is a HARD CUT on a word (no dissolve) and carries its own full camera move (still:true = az/el/size/fov/roll arrays are honoured)
-const cs = (a, b, o) => CINE.shot(a, b, { cut: true, still: true, shake: 0.55, ...o });
+const cs = (a, b, o) => CINE.shot(a, b, { cut: true, still: true, shake: 0.28, ...o });
 const orb = (a, b, at, o = {}) => cs(a, b, { rig: 'orbit', at, size: [2.6, 2.0], az: [-30, 30], el: [6, 10], fov: 34, ...o });
 const pv = (a, b, from, at, fov = 46, o = {}) => cs(a, b, { rig: 'pov', from, at, fov, ...o });
 const H = (F, dy = -0.1) => () => F.headWorld().add(V(0, dy, 0)); const Bd = (F, dy = 0.3) => () => F.bodyWorld().add(V(0, dy, 0));
@@ -167,152 +167,84 @@ const P3 = (t0, t1, A, B) => (t) => { const k = u(t, t0, t1); return V(lerp(A[0]
 const CX = (f, dx, y, z) => (t) => V(f(t) + dx, y, z); const HL = (f, dx, dy, z) => (t) => V(f(t) + dx, HILL(f(t)) + dy, z);
 const mayorFly = (t) => V(Math.max(19.6, xM(19.75) + 0.2 - 12 * (t - 19.75)), 0.9, 0.7);
 function camera() {
-  // ---------- HOOK "He sold square wheels. And the whole street danced." ----------
-  orb(0, 0.58, Bd(PIM), { size: [3.6, 2.4], az: [-55, 10], el: [3, 9], fov: 42 });                                   // He sold  - Pim riding the bouncing cart
-  pv(0.58, 0.94, CX(xH, 3.4, 0.45, 2.6), (t) => V(xH(t) + 1.1, 0.7, zH + 0.86), [48, 28], { roll: [0, -5] });          // square  - the square wheel
-  pv(0.94, 1.42, CX(xH, -1.6, 0.55, 3.3), (t) => V(xH(t) + 0.8, 0.7, zH + 0.5), 60, { roll: [6, -4] });                // wheels  - all four hammering the street
-  pv(1.42, 1.87, P3(1.42, 1.87, [-34, 15, 5], [-14, 7, 5]), S3(2, 0.5, 2), 56);                                         // and the whole  - crowd erupts (drone dive)
-  pv(1.87, 2.33, P3(1.87, 2.33, [-22, 1.3, 1.5], [-6, 1.3, 1.5]), P3(1.87, 2.33, [-4, 1.4, 1.0], [12, 1.4, 1.0]), 58, { roll: [-6, 6] });   // street  - dolly down the street
-  orb(2.33, 2.82, Bd(PIM), { size: [3.0, 1.7], az: [45, -35], el: [3, 12], fov: 34 });                                 // danced  - Pim jumping, confetti
-  orb(2.82, 3.4, H(PIM), { size: [1.9, 0.9], az: [-25, 8], el: [0, 5], fov: 30 });                                     // You see, in the  - Pim leans into camera
+  // calmer pacing: ~68 shots of 0.5-1.2 s, slow purposeful moves, every named thing is in frame while its word is spoken
+  // ---------- HOOK ----------
+  orb(0, 0.58, Bd(PIM), { size: [3.6, 3.0], az: [-45, -5], el: [3, 8], fov: 42 });                                       // He sold
+  pv(0.58, 1.42, CX(xH, 1.5, 0.6, 3.2), (t) => V(xH(t) + 0.5, 0.7, zH + 0.5), 58);                                          // square wheels
+  pv(1.42, 2.33, P3(1.42, 2.33, [-34, 15, 5], [-8, 4, 4]), P3(1.42, 2.33, [-6, 0.5, 2], [6, 1.2, 1.5]), 56);               // And the whole street
+  orb(2.33, 2.82, Bd(PIM), { size: [3.0, 2.2], az: [35, -20], el: [3, 10], fov: 34 });                                    // danced
+  orb(2.82, 3.4, H(PIM), { size: [1.9, 1.3], az: [-20, 5], el: [0, 5], fov: 30 });                                        // You see, in the
   // ---------- TOWN ----------
-  pv(3.4, 3.72, P3(3.4, 3.72, [-10, 26, 24], [-28, 10, 6]), S3(-20, 2, 0), 58);                                        // town of  - drone over Cobblewick
-  pv(3.72, 4.32, P3(3.72, 4.32, [-27, 1.2, 2.5], [-30, 3.8, 1.0]), S3(-43, 5.0, 0), [46, 40]);                         // Cobblewick  - the gate sign
-  pv(4.32, 4.6, CX(xB, -7, 1.5, 3.3), (t) => V(xB(t), 1.0, 0.9), 54);                                                   // every  - carts come into frame
-  pv(4.6, 4.86, CX(xB, 1.8, 0.9, 3.3), (t) => V(xB(t) - 0.3, 0.9, 0.9), 46, { roll: [3, -3] });                        // cart  - the baker's cart
-  pv(4.86, 5.21, CX(xB, 1.6, 0.35, 2.4), (t) => V(xB(t) + 1.1, 0.55, 1.76), 42);                                       // rolled on  - wheel rolling
-  pv(5.21, 5.47, CX(xB, 1.0, 0.55, 3.3), (t) => V(xB(t) + 1.1, 0.55, 1.76), [30, 22]);                                 // round  - round wheel macro
-  pv(5.47, 5.69, CX(xF, 1.8, 0.5, 3.0), (t) => V(xF(t) + 1.1, 0.6, -0.14), 48, { roll: [4, -3] });
-  pv(5.69, 5.91, CX(xB, 2.2, 0.5, 3.2), (t) => V(xB(t) + 1.1, 0.6, 1.76), 56, { roll: [-3, 4] });          // wheels  - both carts glide past
+  pv(3.4, 4.32, P3(3.4, 4.32, [-10, 26, 24], [-30, 3.6, 1.5]), P3(3.4, 4.32, [-20, 2, 0], [-43, 5.0, 0]), [58, 44]);       // town of Cobblewick
+  pv(4.32, 4.86, CX(xB, -5, 1.4, 3.3), (t) => V(xB(t), 1.0, 0.9), [54, 48]);                                               // every cart
+  pv(4.86, 5.47, CX(xB, 1.9, 0.45, 3.0), (t) => V(xB(t) + 1.1, 0.55, 1.76), [46, 34]);                                     // rolled on round
+  pv(5.47, 5.91, CX(xF, 1.8, 0.5, 3.0), (t) => V(xF(t) + 1.1, 0.6, -0.14), 52);                                            // wheels
   // ---------- PIM THE INVENTOR ----------
-  orb(5.91, 6.1, Bd(PIM), { size: [3.2, 2.4], az: [-35, -15], el: [0, 4], fov: 36 });                                   // And
-  orb(6.1, 6.41, Bd(PIM), { size: [2.6, 1.7], az: [-12, 28], el: [0, 6], fov: 34 });                                    // Pim the
-  orb(6.41, 6.85, () => PIM.bodyWorld().add(V(0, 0.9, 0)), { size: [2.2, 4.0], az: [25, 0], el: [-6, 10], fov: 36 });    // inventor  - lightbulb pops, crane out
-  orb(6.85, 7.09, H(PIM), { size: [1.5, 1.1], az: [-18, 6], el: [0, 4], fov: 28 });                                     // thought
-  orb(7.09, 7.42, Bd(PIM), { size: [2.4, 2.0], az: [10, -12], el: [-2, 4], fov: 34, roll: [0, 7] });                    // that was
-  orb(7.42, 7.95, H(PIM), { size: [1.8, 0.85], az: [-8, 6], el: [0, 3], fov: 30 });                                     // boring  - yawn crash zoom
-  orb(7.95, 8.3, Bd(PIM), { size: [3.6, 2.5], az: [65, 20], el: [2, 8], fov: 38 });                                     // So  - Pim dashes to the bench
-  pv(8.3, 8.71, P3(8.3, 8.71, [16.4, 1.2, -1.6], [15.4, 1.5, -2.6]), S3(14.9, 1.4, -4.5), 40, { roll: [4, -4] });        // he built  - hammer + sawdust
-  pv(8.71, 9.06, S3(12.3, 2.5, -4.6), S3(12.55, 2.2, -7.6), [42, 26]);                                                   // square  - the wheel
-  pv(9.06, 9.52, P3(9.06, 9.52, [11.0, 2.4, -4.5], [14.4, 2.4, -4.5]), P3(9.06, 9.52, [11.4, 2.2, -7.6], [13.7, 2.2, -7.6]), 38);   // ones  - pan along the wheels
-  pv(9.52, 10.06, S3(12.4, 2.9, -5.6), S3(11.85, 2.65, -7.6), [34, 22]);                                                 // Corners  - corner plate
-  orb(10.06, 10.58, Bd(PIM), { size: [2.8, 2.0], az: [-25, 20], el: [-20, -8], fov: 36 });                              // for grip!  - thumbs up
-  // ---------- THE BAKER ----------
-  orb(10.58, 10.9, Bd(BAKER), { size: [3.0, 2.1], az: [-30, 20], el: [0, 6], fov: 36 });                                // The baker
-  pv(10.9, 11.14, S3(6.9, 1.7, 4.4), S3(6.9, 1.3, 0.45), [52, 40]);                                                      // bought  - coin flies baker -> Pim
-  pv(11.14, 11.54, P3(11.14, 11.54, [11.6, 0.8, 3.7], [11.2, 0.9, 3.0]), S3(10.7, 0.65, 1.76), [42, 28]);                // one  - new wheel bolted on
-  pv(11.54, 11.69, S3(11.5, 1.0, 3.3), S3(10.5, 0.8, 0.9), 54);                                                          // It
-  pv(11.69, 12.22, CX(xB, 3.2, 0.5, 3.2), (t) => V(xB(t), 0.9, 0.9), [62, 50], { roll: [-6, 5] });                       // bounced  - cart hammering the road
-  orb(12.22, 12.38, H(BAKER), { size: [1.5, 1.0], az: [10, -6], el: [0, 4], fov: 30 });                                 // The  - baker's face
-  pv(12.38, 12.7, CX(xB, -2.5, 0.6, 3.0), (t) => V(xB(t) + 1.5, 3.0, 0.9), 64);                                          // bread  - loaves fly out
-  pv(12.7, 13.15, CX(xB, -5, 2.0, 3.5), (t) => V(xB(t) + 4, 3.5, 0.9), 58, { roll: [0, 8] });                            // flew  - bread across the sky
-  // ---------- FRUIT SELLER ----------
-  orb(13.15, 13.28, H(BAKER), { size: [1.4, 1.0], az: [-6, 8], fov: 30 });                                               // The  - baker still gasping
-  orb(13.28, 13.58, Bd(FRUIT), { size: [3.2, 2.2], az: [35, -15], el: [2, 8], fov: 36 });                                // fruit
-  orb(13.58, 13.86, Bd(FRUIT), { size: [2.3, 1.7], az: [-12, 18], el: [0, 6], fov: 34 });                                // seller
-  pv(13.86, 14.14, S3(3.4, 1.7, 4.4), S3(3.4, 1.3, -0.1), [52, 40]);                                                     // bought  - coin
-  pv(14.14, 14.42, P3(14.14, 14.42, [8.0, 0.8, 2.3], [7.6, 0.9, 1.7]), S3(7.1, 0.65, -0.14), [42, 28]);                  // one  - new wheel on the apple cart
-  pv(14.42, 14.53, S3(8, 1.0, 3.3), S3(7, 0.8, -0.8), 54);                                                               // It
-  pv(14.53, 14.88, CX(xF, 3.2, 0.5, 3.2), (t) => V(xF(t), 0.9, -1), [60, 52], { roll: [-6, 5] });                        // bounced
-  pv(14.88, 15.39, (t) => V(xF(t) - 2.5, lerp(0.8, 8, u(t, 14.88, 15.39)), lerp(3.3, 8, u(t, 14.88, 15.39))), (t) => V(xF(t) + 2, lerp(1, 5, u(t, 14.88, 15.39)), -1), 56);   // higher  - crane up with the apples
-  pv(15.39, 15.78, S3(1.5, 0.8, 3.2), S3(3, 6, 0), 72);                                                                  // Apples  - falling at the lens
-  pv(15.78, 16.08, P3(15.78, 16.08, [-6, 1.5, 3.3], [-2, 2.5, 3.3]), S3(6, 5, 0), 70, { roll: [0, 8] });                // rained
-  pv(16.08, 16.25, S3(-3, 1.4, 0.5), S3(-7, 1.6, 6.2), 54, { roll: [5, -5] });                                           // on the  - villagers cover their heads
-  pv(16.25, 16.72, P3(16.25, 16.72, [-2, 3, 3.4], [-12, 2, 3.4]), S3(-18, 1.5, -5), 60);                                 // market  - stalls under the rain
-  // ---------- THE MAYOR ----------
-  orb(16.72, 16.95, Bd(MAYOR), { size: [3.6, 2.4], az: [-35, 10], el: [-8, 2], fov: 36 });                               // Then the
-  orb(16.95, 17.24, H(MAYOR), { size: [1.7, 1.1], az: [-15, 22], el: [-4, 4], fov: 30 });                                // mayor
-  pv(17.24, 17.46, HL(xM, -4, 1.5, 3.5), HL(xM, 0, 1.0, 0), 50);                                                         // rode  - cart tips over the crest
-  pv(17.46, 17.63, HL(xM, -2.2, 0.4, 2.0), HL(xM, 0, 0.7, 0.86), 40);                                                    // one  - the wheels
-  pv(17.63, 17.9, (t) => V(xM(t) - 5, HILL(xM(t) - 5) + 2, 3.6), HL(xM, 0, 0.9, 0), 54, { roll: [-4, 6] });              // down the  - speed
-  pv(17.9, 18.25, P3(17.9, 18.25, [38, 7, 8], [40, 6, 7]), HL(xM, 0, 1, 0), 56);                                                                   // hill  - drone view of the slope
-  orb(18.25, 18.38, H(MAYOR), { size: [1.5, 0.9], az: [8, -6], fov: 30 });                                               // He  - panic
-  orb(18.38, 18.66, Bd(MAYOR), { size: [2.4, 2.8], az: [22, -22], el: [-6, 6], fov: 34 });                               // lost  - flailing
-  orb(18.66, 18.82, H(MAYOR, 0.2), { size: [1.5, 1.2], az: [-10, 10], el: [8, 14], fov: 30 });                           // his  - hat lifts
-  pv(18.82, 19.16, (t) => hatPos(t).add(V(-2.5, 0.8, 5)), (t) => hatPos(t), 50);                                         // hat  - follow the hat
-  orb(19.16, 19.35, H(MAYOR), { size: [1.5, 1.0], az: [10, -8], fov: 30 });                                               // his  - bare head
-  pv(19.35, 19.67, (t) => V(xM(t) - 3.0, HILL(xM(t)) + 1.2, 4.2), (t) => V(xM(t) + 0.5, HILL(xM(t)) + 2.6, 0), 58);      // lunch  - pie / baguette / cheese fly
-  pv(19.67, 19.8, S3(30, 1.6, 3.5), HL(xM, 0, 1.0, 0), 52);                                                              // and  - cart hits the flat
-  pv(19.8, 19.98, S3(14.5, 2.0, 3.8), mayorFly, 50);                                                                      // his  - mayor launched
-  pv(19.98, 20.45, S3(14.5, 2.0, 3.8), mayorFly, 44, { roll: [0, -8] });                                                  // dignity  - lands flat, crowd laughs
-  // ---------- MOB + POND ----------
-  pv(20.45, 20.57, (t) => V(pimRun(t) + 26, 2.5, 8), (t) => V(pimRun(t) + 9.5, 1.4, 3.4), 46);                            // The  - angry mob appears
-  pv(20.57, 20.85, (t) => V(pimRun(t) + 0.5, 0.6, 1.0), (t) => V(pimRun(t) + 10, 1.2, 3.4), 56, { roll: [4, -4] });         // town  - the whole town charges
-  pv(20.85, 21.23, (t) => V(pimRun(t) + 5.5, 1.3, 7.4), (t) => V(pimRun(t) + 9, 1.4, 3.4), 36);                           // wanted  - furious faces
-  pv(21.23, 21.48, (t) => V(pimRun(t) - 3.5, 1.3, 6.0), (t) => V(pimRun(t), 1.0, 3.0), 42);                              // Pim  - Pim sprinting
-  pv(21.48, 21.64, S3(-44, 1.6, 5.5), (t) => V(pimRun(t), 1.0, 3.0), 48);                                                 // in the  - through the gate
-  pv(21.64, 22.2, S3(-63.5, 1.3, 7.4), S3(-54, 1.4, 6.6), [44, 40]);                                                      // pond  - Pim trapped on the dock
-  // ---------- SHOVEL ----------
-  orb(22.2, 22.46, H(PIM), { size: [1.6, 1.0], az: [-18, 6], fov: 30 });                                                  // So  - sweat
-  orb(22.46, 22.8, Bd(PIM), { size: [3.2, 2.5], az: [25, -25], el: [2, 9], fov: 36 });                                    // Pim  - looks around
-  pv(22.8, 23.15, S3(-55.0, 1.2, 9.0), S3(-56.2, 1.0, 7.7), [42, 28]);                                                    // grabs  - the shovel
-  orb(23.15, 23.66, Bd(PIM, 0.2), { size: [2.8, 2.0], az: [35, -10], el: [-10, 2], fov: 36 });                            // shovel  - shovel up
-  orb(23.66, 23.89, H(PIM), { size: [1.5, 1.0], az: [15, -8], fov: 30 });                                                 // Does he
-  orb(23.89, 24.26, Bd(PIM), { size: [2.3, 2.0], az: [-12, 14], el: [0, 6], fov: 34, roll: [0, 8] });                     // know what he's
-  orb(24.26, 24.66, H(PIM), { size: [1.6, 1.1], az: [10, -10], fov: 30 });                                                // doing?
-  orb(24.66, 24.84, H(PIM), { size: [1.6, 1.3], az: [-6, 6], fov: 30 });                                                  // Not
-  orb(24.84, 25.25, H(PIM), { size: [1.7, 0.85], az: [-10, 6], fov: 30 });                                                // really.  - crash zoom
+  orb(5.91, 6.41, Bd(PIM), { size: [3.2, 2.5], az: [-35, -5], el: [0, 4], fov: 36 });                                      // And Pim the
+  orb(6.41, 7.09, () => PIM.bodyWorld().add(V(0, 0.9, 0)), { size: [2.4, 3.8], az: [25, 0], el: [-4, 8], fov: 36 });        // inventor thought (lightbulb)
+  orb(7.09, 7.95, H(PIM), { size: [2.0, 1.2], az: [-12, 8], el: [0, 3], fov: 30 });                                        // that was boring
+  orb(7.95, 8.71, Bd(PIM), { size: [3.4, 2.6], az: [55, 15], el: [2, 8], fov: 38 });                                       // So he built
+  pv(8.71, 9.52, P3(8.71, 9.52, [11.0, 2.4, -4.5], [14.4, 2.4, -4.5]), P3(8.71, 9.52, [11.4, 2.2, -7.6], [13.7, 2.2, -7.6]), [40, 38]);   // square ones
+  pv(9.52, 10.06, S3(12.4, 2.9, -5.6), S3(11.85, 2.65, -7.6), [34, 26]);                                                    // Corners
+  orb(10.06, 10.58, Bd(PIM), { size: [2.8, 2.2], az: [-25, 10], el: [-16, -8], fov: 36 });                                  // for grip!
+  // ---------- BAKER + FRUIT SELLER ----------
+  pv(10.58, 11.14, S3(6.9, 1.7, 4.4), S3(6.9, 1.3, 0.45), [54, 48]);                                                        // The baker bought
+  pv(11.14, 11.69, P3(11.14, 11.69, [11.6, 0.8, 3.7], [11.2, 0.9, 3.0]), S3(10.7, 0.65, 1.76), [44, 34]);                   // one. It
+  pv(11.69, 12.38, CX(xB, 3.2, 0.5, 3.2), (t) => V(xB(t), 0.9, 0.9), 58);                                                   // bounced the
+  pv(12.38, 13.15, CX(xB, -3, 0.8, 3.2), (t) => V(xB(t) + 2.5, 3.0, 0.9), [62, 58]);                                        // bread flew
+  orb(13.15, 13.86, Bd(FRUIT), { size: [3.2, 2.3], az: [30, -10], el: [2, 8], fov: 36 });                                   // The fruit seller
+  pv(13.86, 14.42, S3(3.4, 1.7, 4.4), S3(3.8, 1.3, -0.1), [54, 50]);                                                        // bought one
+  pv(14.42, 15.39, (t) => V(xF(t) - 2.5, lerp(0.7, 6, u(t, 14.42, 15.39)), lerp(3.3, 7.5, u(t, 14.42, 15.39))), (t) => V(xF(t) + 2, lerp(0.9, 4.5, u(t, 14.42, 15.39)), -1), 58);   // It bounced higher (crane up)
+  pv(15.39, 16.08, P3(15.39, 16.08, [1.5, 0.8, 3.2], [-3, 2.0, 3.3]), P3(15.39, 16.08, [3, 6, 0], [6, 5, 0]), [70, 66]);   // Apples rained
+  pv(16.08, 16.72, P3(16.08, 16.72, [-3, 1.6, 0.8], [-8, 2.4, 1.5]), P3(16.08, 16.72, [-7, 1.6, 6.2], [-18, 1.5, -5]), 56); // on the market
+  // ---------- MAYOR ----------
+  orb(16.72, 17.24, Bd(MAYOR), { size: [3.4, 2.4], az: [-30, 5], el: [-6, 2], fov: 36 });                                   // Then the mayor
+  pv(17.24, 17.9, HL(xM, -4, 1.5, 3.5), HL(xM, 0, 1.0, 0), 52);                                                             // rode one down the
+  pv(17.9, 18.38, P3(17.9, 18.38, [38, 7, 8], [40, 5, 7]), HL(xM, 0, 1, 0), 56);                                            // hill. He
+  orb(18.38, 18.82, Bd(MAYOR), { size: [2.4, 2.6], az: [18, -14], el: [-4, 6], fov: 34 });                                   // lost his
+  pv(18.82, 19.35, (t) => hatPos(t).add(V(-2.5, 0.8, 5)), (t) => hatPos(t), 50);                                            // hat, his
+  pv(19.35, 19.8, (t) => V(xM(t) - 3.0, HILL(xM(t)) + 1.2, 4.2), (t) => V(xM(t) + 0.5, HILL(xM(t)) + 2.6, 0), 58);          // lunch, and
+  pv(19.8, 20.45, S3(14.5, 2.0, 3.8), mayorFly, [50, 44]);                                                                   // his dignity
+  // ---------- MOB + POND + SHOVEL ----------
+  pv(20.45, 21.23, (t) => V(pimRun(t) + 0.5, 0.6, 1.0), (t) => V(pimRun(t) + 10, 1.2, 3.4), 56);                            // The town wanted
+  pv(21.23, 21.64, (t) => V(pimRun(t) - 3.5, 1.3, 6.0), (t) => V(pimRun(t), 1.0, 3.0), 42);                                 // Pim in the
+  pv(21.64, 22.2, S3(-63.5, 1.3, 7.4), S3(-54, 1.4, 6.6), [44, 40]);                                                        // pond
+  orb(22.2, 22.8, Bd(PIM), { size: [2.6, 3.2], az: [-15, 20], el: [0, 8], fov: 34 });                                        // So Pim
+  orb(22.8, 23.66, Bd(PIM, 0.2), { size: [2.8, 2.2], az: [35, -10], el: [-8, 2], fov: 36 });                                 // grabs a shovel
+  orb(23.66, 24.26, Bd(PIM), { size: [2.4, 2.0], az: [-12, 12], el: [0, 6], fov: 34 });                                      // Does he know what
+  orb(24.26, 25.25, H(PIM), { size: [1.9, 1.0], az: [10, -6], fov: 30 });                                                    // he's doing? Not really.
   // ---------- DIG -> HUMPS -> GLIDE ----------
-  pv(25.25, 25.34, S3(6, 1.5, 3.4), (t) => V(pimDig(t), 0.9, -0.9), 52);                                                  // He  - runs to the road
-  pv(25.34, 25.69, (t) => V(pimDig(t) - 2.0, 0.3, 0.8), (t) => V(pimDig(t) + 0.5, 0.4, -0.9), 42, { roll: [-5, 5] });     // digs the  - shovel strikes, dirt flies
-  pv(25.69, 25.98, S3(7, 0.5, 0.0), S3(22, 0.3, 0.0), 56);                                                                // road  - the road ahead
-  orb(25.98, 26.22, Bd(PIM), { size: [2.6, 2.0], az: [40, -10], el: [-6, 4], fov: 34 });                                  // into
-  pv(26.22, 26.72, (t) => V(pimDig(t) - 4, 0.4, 2.0), (t) => V(pimDig(t) - 2, 0.15, 0), 50);                              // humps  - the road rises behind him
-  pv(26.72, 27.27, S3(13, 2.5, 2.5), S3(15, 0.4, 0), 50, { roll: [0, 180] });                                             // upside-down  - the world flips
-  pv(27.27, 27.95, P3(27.27, 27.95, [11.2, 2.5, 2.5], [11.2, 16, 3]), S3(11.2, 0, 0), 46, { roll: [180, 360] });          // arches  - flips back, rises to top-down
-  pv(27.95, 28.03, S3(6, 1.5, 3.0), (t) => V(xP(t) - 3.4, 1.0, 0), 50);                                                   // He
-  pv(28.03, 28.35, (t) => V(xP(t) - 6.2, 1.7, 0.45), (t) => V(xP(t) + 0.3, 0.95, 0), 42);                                 // pushes  - over Pim's shoulder
-  pv(28.35, 28.95, CX(xP, 1.0, 0.4, 3.0), (t) => V(xP(t), 0.8, 0), 46, { roll: [3, -3] });                                // a cart  - cart on the humps
-  pv(28.95, 29.21, CX(xP, 0.7, 0.9, 1.6), (t) => V(xP(t), 0.82, 0.86), 32);                                               // And it  - axle marker appears
-  pv(29.21, 29.91, CX(xP, -2.5, 1.0, 4.2), (t) => V(xP(t) - 0.5, 0.8, 0), 52);                                            // glides  - level path
+  pv(25.25, 25.98, (t) => V(pimDig(t) - 2.0, 0.4, 0.9), (t) => V(pimDig(t) + 0.5, 0.4, -0.9), 46);                          // He digs the road
+  pv(25.98, 26.72, (t) => V(pimDig(t) - 4, 0.5, 2.0), (t) => V(pimDig(t) - 2, 0.15, 0), 50);                                // into humps
+  pv(26.72, 27.95, P3(26.72, 27.95, [13, 2.5, 2.5], [11.2, 16, 3]), P3(26.72, 27.95, [15, 0.4, 0], [11.2, 0, 0]), 48, { roll: [0, -8] });   // upside-down arches (crane to top-down)
+  pv(27.95, 28.95, (t) => { const k = u(t, 27.95, 28.95); return V(xP(t) + lerp(-6.2, 1.0, k), lerp(1.7, 0.5, k), lerp(0.45, 3.0, k)); }, (t) => V(xP(t) + lerp(0.3, 0, u(t, 27.95, 28.95)), lerp(0.95, 0.8, u(t, 27.95, 28.95)), 0), 44);   // He pushes a cart
+  pv(28.95, 29.91, CX(xP, -2.5, 1.0, 4.2), (t) => V(xP(t) - 0.5, 0.8, 0), [50, 44]);                                        // And it glides
   // ---------- SCIENCE STAGE ----------
-  pv(29.91, 30.08, P3(29.91, 30.08, [-5.2, 1.8, SZ + 10.5], [-5.0, 1.6, SZ + 9.5]), S3(-4.8, 1.3, SZ + 2), 56);           // Here's
-  pv(30.08, 30.49, P3(30.08, 30.49, [-5.0, 1.6, SZ + 9.5], [-4.6, 1.4, SZ + 8.0]), S3(-4.8, 1.3, SZ + 2), 54);            // why.
-  pv(30.49, 30.91, (t) => V(sX(t) + 1, 1.2, SZ + 6), (t) => V(sX(t), 1.1, SZ), 44);                                       // A round  - round wheel
-  pv(30.91, 31.17, (t) => V(sX(t) - 3, 1.0, SZ + 5), (t) => V(sX(t), 1.1, SZ), 54, { roll: [-4, 4] });                    // wheel
-  orb(31.17, 31.59, () => V(sX(31.4), 1.1, SZ), { size: [4.2, 3.0], az: [0, 45], el: [6, 12], fov: 40 });                 // keeps its  - orbit
-  pv(31.59, 32.05, (t) => V(sX(t) + 0.8, 1.2, SZ + 3.2), (t) => V(sX(t), 1.0, SZ + 0.35), 28);                            // axle  - hub + marker
-  pv(32.05, 32.33, P3(32.05, 32.33, [-12, 1.0, SZ + 4], [-4, 1.0, SZ + 6]), (t) => V(sX(t) - 2, 1.0, SZ), 46);            // at one  - the level line
-  pv(32.33, 32.71, (t) => V(sX(t) - 2.5, 1.0, SZ + 8), (t) => V(sX(t), 1.0, SZ), 40);                                       // height  - eye-level with the axle
-  pv(32.71, 33.19, (t) => V(sX(t) + 0.3, 1.4, SZ + 6.5), (t) => V(sX(t), 1.2, SZ + 1.2), 34);                             // so the ride  - the cup
-  pv(33.19, 33.48, (t) => V(sX(t) + 0.2, 1.3, SZ + 4.6), (t) => V(sX(t), 1.15, SZ + 1.55), 30);                           // stays  - cup steady
-  pv(33.48, 33.97, (t) => V(sX(t) - 3, 1.2, SZ + 9), (t) => V(sX(t) + 1, 1.1, SZ), 42);                                    // level  - wide
-  pv(33.97, 34.31, (t) => V(sX(t) + 1.5, 0.5, SZ + 5), (t) => V(sX(t), 1.1, SZ), 44, { roll: [0, -6] });                  // square
-  pv(34.31, 34.6, (t) => V(sX(t) - 3.5, 1.0, SZ + 8), (t) => V(sX(t), 1.1, SZ), 50);                                      // wheel
-  pv(34.6, 35.03, (t) => V(sX(t) + 0.5, 1.3, SZ + 4), (t) => V(sX(t), 1.2, SZ + 0.35), 30);                               // lifts its  - hub rising
-  pv(35.03, 35.51, (t) => V(sX(t) - 2, 1.5, SZ + 8.5), (t) => V(sX(t) + 1, 1.2, SZ), 40);                                 // axle at  - the two level lines
-  pv(35.51, 35.73, (t) => V(sX(t) + 0.3, 1.5, SZ + 5), (t) => V(sX(t), 1.2, SZ + 1.5), 30);                               // every  - cup hops
-  pv(35.73, 36.19, (t) => V(sX(t) + 0.2, 0.3, SZ + 4.5), (t) => V(sX(t), 0.6, SZ), 34);                                   // corner  - corner pivots on the ground
-  pv(36.19, 36.39, (t) => V(sX(t) - 3, 1.5, SZ + 8), (t) => V(sX(t) + 1, 1.2, SZ), 44);                                   // then
-  pv(36.39, 36.78, (t) => V(sX(t) + 0.3, 1.6, SZ + 5.0), (t) => V(sX(t), 1.3, SZ + 1.5), 28);                             // drops  - cup drops
-  pv(36.78, 37.06, (t) => V(sX(t) - 4, 1.2, SZ + 9), (t) => V(sX(t) + 2, 1.0, SZ), 46);                                   // it  - the run-up
-  pv(37.06, 37.3, (t) => V(sX(t) + 0.3, 1.5, SZ + 5.0), (t) => V(sX(t), 1.2, SZ + 1.5), 30);                              // Bump
-  pv(37.3, 37.62, (t) => V(sX(t) + 0.6, 0.4, SZ + 3.6), (t) => V(sX(t), 0.7, SZ), 36);                                    // bump
-  pv(37.62, 37.94, (t) => V(sX(t) - 2.5, 2.2, SZ + 8), (t) => V(sX(t), 1.2, SZ), 48);                                     // bump.
-  pv(37.94, 38.2, (t) => V(sX(t) - 3, 1.8, SZ + 7), (t) => V(sX(t) + 1, 1.0, SZ), 52, { roll: [8, 0] });                  // But on  - the arch road appears
-  pv(38.2, 38.82, (t) => V(sX(t) - 2, 2.4, SZ + 9), (t) => V(sX(t) + 1, 1.0, SZ), 50);                                    // arches
-  pv(38.82, 39.13, (t) => V(sX(t) + 0.3, 1.5, SZ + 5.5), (t) => V(sX(t), 1.2, SZ + 1.5), 30);                             // every  - cup steady
-  pv(39.13, 39.47, (t) => V(sX(t) + 0.2, 0.35, SZ + 5.2), (t) => V(sX(t), 0.55, SZ), 30);                                 // corner  - corner reaching the dip
-  pv(39.47, 39.9, (t) => V(sX(t) + 0.8, 0.3, SZ + 3.6), (t) => V(sX(t) + 0.2, 0.4, SZ), 26);                              // sits in a  - nested in the dip
-  pv(39.9, 40.26, (t) => V(sX(t) - 0.5, 0.25, SZ + 3.0), (t) => V(sX(t) + 0.3, 0.3, SZ), 32);                             // dip,
-  orb(40.26, 40.54, H(PIM), { size: [1.6, 1.0], az: [-12, 6], fov: 30 });                                                  // so the  - Pim grins
-  pv(40.54, 40.86, (t) => V(sX(t) + 0.8, 1.3, SZ + 3.2), (t) => V(sX(t), 1.1, SZ + 0.35), 28);                            // axle
-  pv(40.86, 41.13, (t) => V(sX(t) + 0.2, 1.4, SZ + 4.5), (t) => V(sX(t), 1.2, SZ + 1.55), 28);                            // stays
-  pv(41.13, 41.43, (t) => V(sX(t) - 3, 1.2, SZ + 9), (t) => V(sX(t) + 1, 1.1, SZ), 44);                                   // level
-  orb(41.43, 41.87, Bd(PIM), { size: [2.4, 5.0], az: [-10, 35], el: [2, 14], fov: 38 });                                  // again.  - Pim cheers, pull-back
+  pv(29.91, 30.49, P3(29.91, 30.49, [-5.2, 1.8, SZ + 10.5], [-4.6, 1.4, SZ + 8.0]), S3(-4.8, 1.3, SZ + 2), [56, 54]);        // Here's why
+  pv(30.49, 31.17, (t) => V(sX(t) + 1, 1.2, SZ + 6), (t) => V(sX(t), 1.1, SZ), 44);                                         // A round wheel
+  pv(31.17, 32.05, (t) => V(sX(t) + 1.5, 1.3, SZ + 5.0), (t) => V(sX(t), 1.1, SZ + 0.3), [42, 30]);                         // keeps its axle
+  pv(32.05, 32.71, (t) => V(sX(t) - 2.5, 1.0, SZ + 8), (t) => V(sX(t), 1.0, SZ), 40);                                       // at one height
+  pv(32.71, 33.48, (t) => V(sX(t) + 0.3, 1.4, SZ + 6.5), (t) => V(sX(t), 1.2, SZ + 1.2), [36, 28]);                         // so the ride stays
+  pv(33.48, 33.97, (t) => V(sX(t) - 3, 1.2, SZ + 9), (t) => V(sX(t) + 1, 1.1, SZ), 42);                                     // level
+  pv(33.97, 34.6, (t) => V(sX(t) + 1.5, 0.5, SZ + 5), (t) => V(sX(t), 1.1, SZ), 44);                                        // A square wheel
+  pv(34.6, 35.51, (t) => V(sX(t) - 2, 1.5, SZ + 8.5), (t) => V(sX(t) + 1, 1.2, SZ), 40);                                    // lifts its axle at
+  pv(35.51, 36.19, (t) => V(sX(t) + 0.2, 0.4, SZ + 5), (t) => V(sX(t), 0.6, SZ + 0.3), 36);                                 // every corner
+  pv(36.19, 36.78, (t) => V(sX(t) + 0.3, 1.6, SZ + 5.5), (t) => V(sX(t), 1.3, SZ + 1.5), 30);                               // then drops
+  pv(36.78, 37.3, (t) => V(sX(t) + 0.3, 1.5, SZ + 5.5), (t) => V(sX(t), 1.2, SZ + 1.5), 32);                                // it. Bump
+  pv(37.3, 37.94, (t) => V(sX(t) - 2.0, 1.4, SZ + 8), (t) => V(sX(t), 1.0, SZ), 46);                                        // bump, bump
+  pv(37.94, 38.82, (t) => V(sX(t) - 2, 2.4, SZ + 9), (t) => V(sX(t) + 1, 1.0, SZ), 50);                                     // But on arches
+  pv(38.82, 39.47, (t) => V(sX(t) + 0.3, 1.1, SZ + 5.5), (t) => V(sX(t), 0.8, SZ + 0.5), 32);                               // every corner
+  pv(39.47, 40.26, (t) => V(sX(t) + 0.5, 0.3, SZ + 3.8), (t) => V(sX(t) + 0.2, 0.4, SZ), 28);                               // sits in a dip
+  pv(40.26, 41.13, (t) => V(sX(t) + 0.5, 1.3, SZ + 5.5), (t) => V(sX(t), 1.1, SZ + 0.8), 34);                               // so the axle stays
+  orb(41.13, 41.87, Bd(PIM), { size: [2.4, 5.0], az: [-10, 30], el: [2, 14], fov: 38 });                                     // level again.
   // ---------- FINALE ----------
-  pv(41.87, 42.1, P3(41.87, 42.1, [-6, 12, 5], [2, 9, 5.2]), S3(14, 0.6, 0), 56);                                          // Now the  - swoop in
-  pv(42.1, 42.5, P3(42.1, 42.5, [-2, 1.4, 3.3], [-10, 1.4, 3.3]), S3(-16, 1.5, 7), 50, { roll: [-5, 5] });                // whole  - the dancing crowd
-  pv(42.5, 42.88, (t) => V(xF(t) + 4.2, 1.0, 3.3), (t) => V(xB(t) - 1.0, 1.2, 0.3), 58, { roll: [-5, 3] });               // street  - carts glide
-  orb(42.88, 43.53, Bd(BAKER), { size: [4.2, 3.0], az: [-45, 55], el: [2, 14], fov: 42 });                                // dances  - orbit the glide
-  orb(43.62, 43.85, Bd(PIM), { size: [2.8, 1.9], az: [22, -10], el: [0, 6], fov: 34 });                                   // Pim
-  pv(43.85, 44.26, S3(12.4, 1.6, 0.8), (t) => PIM.bodyWorld().add(V(0, 0.2, 0)), [44, 32]);                               // sells the  - coins rain in
-  pv(44.26, 44.89, P3(44.26, 44.89, [13.6, 2.0, -1.5], [12.2, 2.2, -1.9]), P3(44.26, 44.89, [11.4, 2.2, -7.6], [13.7, 2.2, -7.6]), 44);   // wheels  - the stack
-  orb(44.89, 45.71, S3(4.2, 1.9, -1.2), { size: [5.6, 4.6], az: [10, -6], el: [0, 12], fov: 54 });                        // And the road.  - BUMPY ROADS
-  orb(45.71, 46.04, Bd(MAYOR), { size: [2.8, 2.0], az: [-22, 12], el: [-4, 6], fov: 36 });                                // The mayor
-  orb(46.04, 46.37, H(MAYOR), { size: [1.7, 1.0], az: [10, -8], fov: 30 });                                               // still  - steaming
-  pv(46.37, 46.71, S3(8.5, 0.5, -0.5), P3(46.37, 46.71, [5.6, 1.6, -2.5], [4.6, 6.0, -6.5]), 50, { roll: [0, -5] });       // wants his  - he looks up
-  pv(46.71, 47.15, P3(46.71, 47.15, [10.2, 1.1, 1.8], [9.6, 1.1, 1.6]), S3(4.2, 5.2, -6), 62);                           // hat.  - the hat on the flagpole
+  pv(41.87, 42.5, P3(41.87, 42.5, [-5, 10, 3.5], [-7, 3.2, 3.2]), S3(-16, 1.4, 6.6), 54);          // Now the whole
+  orb(42.5, 43.53, Bd(BAKER), { size: [4.2, 3.2], az: [-40, 40], el: [2, 12], fov: 42 });                                    // street dances
+  orb(43.62, 44.26, Bd(PIM), { size: [2.8, 2.0], az: [22, -8], el: [0, 6], fov: 36 });                                       // Pim sells the
+  pv(44.26, 44.89, P3(44.26, 44.89, [13.6, 2.0, -1.5], [12.2, 2.2, -1.9]), P3(44.26, 44.89, [11.4, 2.2, -7.6], [13.7, 2.2, -7.6]), 44);   // wheels
+  orb(44.89, 45.71, S3(4.2, 1.9, -1.2), { size: [5.6, 4.6], az: [10, -6], el: [0, 12], fov: 54 });                           // And the road.
+  orb(45.71, 46.37, Bd(MAYOR), { size: [2.8, 1.9], az: [-20, 10], el: [-4, 6], fov: 36 });                                   // The mayor still
+  pv(46.37, 47.15, P3(46.37, 47.15, [9.0, 0.6, 1.2], [10.2, 1.1, 1.8]), P3(46.37, 47.15, [5.6, 1.4, -2.5], [4.2, 5.2, -6]), [50, 62]);   // wants his hat.
 }
 const composer = makeComposer({ sat: 1.36, con: 1.1, bloom: 0.14 }); const SKY = makeSky();
 const look = (t, cpos) => { SKY.update(cpos, false, composer.grade); sun.color.setHex(0xffe2b8); sun.intensity = 2.7; hemi.intensity = 0.6; const tg = sun.target.position; sun.position.copy(tg).add(V(-40, 55, 45)); };
